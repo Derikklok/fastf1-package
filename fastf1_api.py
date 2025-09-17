@@ -1,9 +1,7 @@
 # fastf1_api.py
 import os
-from flask import Flask, jsonify
+from flask import jsonify
 import fastf1
-
-app = Flask(__name__)
 
 # Create cache directory if it doesn't exist
 cache_dir = "f1_cache"
@@ -11,7 +9,6 @@ os.makedirs(cache_dir, exist_ok=True)
 # Enable caching (optional but recommended to avoid re-downloading data each call)
 fastf1.Cache.enable_cache("f1_cache")
 
-@app.route("/season/<int:year>/round/<int:round_num>", methods=["GET"])
 def get_race_data(year, round_num):
     try:
         # Load session (race session by default)
@@ -38,7 +35,6 @@ def get_race_data(year, round_num):
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
-@app.route("/season/<int:year>/round/<int:round_num>/laps", methods=["GET"])
 def get_lap_data(year, round_num):
     try:
         session = fastf1.get_session(year, round_num, 'R')
@@ -50,6 +46,3 @@ def get_lap_data(year, round_num):
         return jsonify(lap_data)
     except Exception as e:
         return jsonify({"error": str(e)}), 500
-
-if __name__ == "__main__":
-    app.run(debug=True, port=5002)
